@@ -496,6 +496,17 @@ function sanitizeImportedLogs(logs) {
   );
 }
 
+// Imports ADD to what is already stored (matching the agent skill); records whose id
+// already exists are skipped. Replacing everything silently used to wipe local logs.
+function mergeImportedLogs(incoming) {
+  const existing = readPersistedLogs();
+  const ids = new Set(existing.map((log) => log.id));
+  const fresh = sanitizeImportedLogs(incoming).filter((log) => !ids.has(log.id));
+  const merged = [...existing, ...fresh];
+  writePersistedLogs(merged);
+  return { merged, importedCount: fresh.length, skippedCount: incoming.length - fresh.length };
+}
+
 export async function importLocalBackupFile(file) {
   if (!file) {
     throw new Error("No backup file selected.");
@@ -505,15 +516,14 @@ export async function importLocalBackupFile(file) {
   if (!parsed || !Array.isArray(parsed.logs)) {
     throw new Error("Invalid backup file format.");
   }
-  parsed.logs = sanitizeImportedLogs(parsed.logs);
-  writePersistedLogs(parsed.logs);
+  const { merged, importedCount, skippedCount } = mergeImportedLogs(parsed.logs);
   appendAuditEvent({
     type: "backup_imported",
-    message: `Imported plain JSON backup (${parsed.logs.length} logs)`,
+    message: `Imported plain JSON backup (${importedCount} new, ${skippedCount} skipped)`,
     siteName: "n/a"
   });
-  await syncToCloudIfConnected(parsed.logs);
-  return { importedCount: parsed.logs.length };
+  await syncToCloudIfConnected(merged);
+  return { importedCount, skippedCount };
 }
 
 export async function importEncryptedBackupFile(file, passphrase) {
@@ -532,15 +542,14 @@ export async function importEncryptedBackupFile(file, passphrase) {
   if (!decrypted || !Array.isArray(decrypted.logs)) {
     throw new Error("Decryption failed or backup payload is invalid.");
   }
-  decrypted.logs = sanitizeImportedLogs(decrypted.logs);
-  writePersistedLogs(decrypted.logs);
+  const { merged, importedCount, skippedCount } = mergeImportedLogs(decrypted.logs);
   appendAuditEvent({
     type: "backup_imported_encrypted",
-    message: `Imported encrypted backup (${decrypted.logs.length} logs)`,
+    message: `Imported encrypted backup (${importedCount} new, ${skippedCount} skipped)`,
     siteName: "n/a"
   });
-  await syncToCloudIfConnected(decrypted.logs);
-  return { importedCount: decrypted.logs.length };
+  await syncToCloudIfConnected(merged);
+  return { importedCount, skippedCount };
 }
 
 export async function fetchAuditEvents(limit = 30) {
