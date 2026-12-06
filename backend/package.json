@@ -7,9 +7,10 @@
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
     "build": "node --check src/server.js",
-    "test": "node src/smoke-test.js && node src/compliance-pulse-core-test.js && node src/compliance-pulse-trends-test.js && node src/site-assist-endpoints-test.js && node src/actions-guardrails-test.js"
+    "test": "node src/smoke-test.js && node src/compliance-pulse-core-test.js && node src/compliance-pulse-trends-test.js && node src/site-assist-endpoints-test.js && node src/actions-guardrails-test.js && node src/auth-and-limits-test.js"
   },
   "dependencies": {
+    "@echo-compliance/core": "*",
     "cors": "^2.8.5",
     "express": "^4.21.1",
     "multer": "^2.0.2",

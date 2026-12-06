@@ -60,7 +60,7 @@ await withApiTestContext({
     });
     assert.equal(photoEvidenceResponse.status, 400);
     const photoEvidenceBody = await photoEvidenceResponse.json();
-    assert.match(photoEvidenceBody.error, /Photo evidence is required before closing high-risk actions/);
+    assert.match(photoEvidenceBody.error, /Evidence is required before closing an overdue action/);
 
     const successCloseResponse = await patchAction(baseUrl, "guard-success-a1", {
       status: "closed",

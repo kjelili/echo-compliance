@@ -1,0 +1,14 @@
+{
+  "name": "@echo-compliance/core",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Pure, dependency-free compliance engine shared by the Echo Compliance app, backend and agent skill.",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  }
+}

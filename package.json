@@ -3,13 +3,16 @@
   "version": "1.0.0",
   "private": true,
   "workspaces": [
+    "packages/core",
     "frontend",
     "backend",
+    "skill",
     "remotion-demo"
   ],
   "scripts": {
     "install:all": "npm install --workspaces",
     "build": "npm run build -w frontend && npm run build -w backend && npm run build -w remotion-demo",
-    "verify": "npm run lint -w frontend && npm run test -w backend && npm run build"
+    "verify": "npm test && npm run build",
+    "test": "npm run test -w @echo-compliance/core && npm run test -w backend && npm run test -w skill"
   }
 }

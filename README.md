@@ -32,10 +32,24 @@ Echo Compliance is a local-first web app for fast construction-site reporting wh
 - local storage health metrics (usage, quota, record counts)
 
 ## Project Structure
-- `frontend/` - React UI
-- `backend/` - Express API (optional/legacy deployment mode)
+- `packages/core/` - the compliance engine (pure, dependency-free; shared by everything below)
+- `frontend/` - React UI (local-first, default)
+- `backend/` - Express API (optional server deployment mode)
+- `skill/` - Echo Compliance as an agent skill (Claude Code, Codex, Cursor, …)
 - `docs/` - requirements and implementation process
 - `remotion-demo/` - demo video composition
+
+## Agent Skill
+`skill/echo-compliance/` is a self-contained `SKILL.md` skill with a zero-dependency Node CLI that
+keeps a local JSON ledger (same format as the web app's backup, so data moves both ways).
+
+- Try it: `node skill/echo-compliance/scripts/echo.mjs --help`
+- Test: `npm test -w skill`
+- Package for a marketplace: `npm run package -w skill` → `skill/dist/echo-compliance-skill.zip`
+- Listing copy: `skill/LISTING.md`
+
+The skill bundles a generated copy of `packages/core` (`scripts/lib/core.mjs`). After changing the
+core, run `npm run build -w skill`; `npm test -w skill` fails if the copy is stale.
 
 ## Quick Start
 1. Install dependencies:
@@ -56,7 +70,9 @@ Echo Compliance is a local-first web app for fast construction-site reporting wh
 - Use **Export Backup** / **Import Backup** for manual portability.
 
 ## Verification Steps
-1. Backend smoke test:
+0. All tests (core, backend, skill):
+   - `npm test`
+1. Backend tests:
    - `npm run test -w backend`
 2. Frontend build:
    - `npm run build -w frontend`
@@ -85,13 +101,19 @@ Echo Compliance is a local-first web app for fast construction-site reporting wh
 
 ### Notes for Vercel runtime (optional backend mode)
 - API routes are served via `api/[...all].js`.
-- Configure Redis for durable storage:
-  - `REDIS_URL` (recommended) e.g. `rediss://default:<password>@redis-17105.c325.us-east-1-4.ec2.cloud.redislabs.com:17105`
-  - or `REDIS_PASSWORD` (+ optional `REDIS_ENDPOINT`, `REDIS_USERNAME`)
+- Configure Redis for durable storage (without it, Vercel storage is ephemeral `/tmp` and data is lost):
+  - `REDIS_URL` (recommended) e.g. `rediss://default:<password>@<host>:<port>`
+  - or `REDIS_PASSWORD` + `REDIS_ENDPOINT` (`host:port`) (+ optional `REDIS_USERNAME`)
+- Set `ECHO_API_KEY` to require `Authorization: Bearer <key>` on all API routes. Without it, anyone
+  with the URL can read and change every log.
+- `CORS_ORIGINS` (comma-separated) to allow cross-origin browser clients; same-origin only by default.
+- Uploads: images only (JPEG/PNG/WebP/HEIC), 10 MB each, 6 per log; served as downloads from `/api/uploads`.
 - Optional frontend API override env var: `VITE_API_BASE` (defaults to `/api` in production and `http://localhost:4000/api` in local dev).
 
 ## Notes
-- The current AI summarizer is deterministic and local-first.
+- The built-in summarizer is deterministic, rule-based and local-first (word-boundary keyword rules
+  with negation handling, so "no incidents" or "drainage" don't raise false alarms). The agent skill
+  lets the user's own agent supply the structure instead, validated by the same engine.
 - The app can operate fully without any external database.
 - Backend + Redis remain available for teams that prefer server-managed deployments.
 
