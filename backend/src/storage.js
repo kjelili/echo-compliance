@@ -12,7 +12,6 @@ const backupsDir = path.resolve(baseDataDir, "backups");
 const MAX_BACKUPS = 25;
 const REDIS_LOGS_KEY = "echo-compliance:logs";
 const REDIS_BACKUPS_KEY = "echo-compliance:logs:backups";
-const DEFAULT_REDIS_ENDPOINT = "redis-17105.c325.us-east-1-4.ec2.cloud.redislabs.com:17105";
 
 let redisClient;
 let redisConnectPromise;
@@ -31,7 +30,10 @@ function inferRedisUrl() {
     return null;
   }
 
-  const endpoint = (process.env.REDIS_ENDPOINT || DEFAULT_REDIS_ENDPOINT).trim();
+  const endpoint = process.env.REDIS_ENDPOINT?.trim();
+  if (!endpoint) {
+    throw new Error("REDIS_PASSWORD is set but REDIS_ENDPOINT is missing. Set REDIS_URL or REDIS_ENDPOINT.");
+  }
   const username = (process.env.REDIS_USERNAME || "default").trim();
   return `rediss://${encodeURIComponent(username)}:${encodeURIComponent(redisPassword)}@${endpoint}`;
 }
@@ -109,7 +111,10 @@ export async function writeLogs(logs) {
 
   await ensureDataDirs();
   const content = JSON.stringify(logs, null, 2);
-  await fs.writeFile(logsFilePath, JSON.stringify(logs, null, 2), "utf-8");
+  // Write-then-rename so a crash mid-write can never leave a truncated logs.json.
+  const tempPath = `${logsFilePath}.${process.pid}.tmp`;
+  await fs.writeFile(tempPath, content, "utf-8");
+  await fs.rename(tempPath, logsFilePath);
   const backupName = `logs-${new Date().toISOString().replace(/[:.]/g, "-")}.json`;
   await fs.writeFile(path.resolve(backupsDir, backupName), content, "utf-8");
 

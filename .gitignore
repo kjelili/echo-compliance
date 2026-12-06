@@ -8,3 +8,7 @@ backend/data/logs.json
 *.log
 .env.*
 !.env.example
+
+# Echo Compliance agent ledger and skill build output
+.echo-compliance/
+skill/dist/
