@@ -441,7 +441,7 @@ export default function App() {
       const logsResult = await fetchLogs(search);
       setLogs(logsResult.logs ?? []);
       await refreshPrivacyMeta();
-      setToast(`Backup imported (${result.importedCount} log(s)).`);
+      setToast(`Backup imported: ${result.importedCount} new log(s), ${result.skippedCount} already present.`);
     } catch (importError) {
       setError(importError.message);
     }
@@ -476,7 +476,7 @@ export default function App() {
       const logsResult = await fetchLogs(search);
       setLogs(logsResult.logs ?? []);
       await refreshPrivacyMeta();
-      setToast(`Encrypted backup imported (${result.importedCount} log(s)).`);
+      setToast(`Encrypted backup imported: ${result.importedCount} new log(s), ${result.skippedCount} already present.`);
     } catch (importError) {
       setError(importError.message);
     }
