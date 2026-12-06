@@ -1,6 +1,6 @@
 # Agensi listing — Echo Compliance
 
-Draft copy for https://www.agensi.io/sell. Upload `dist/echo-compliance-skill.zip` (built with
+Draft copy for https://www.agensi.io/sell (Creator Studio). Upload `dist/echo-compliance-skill.zip` — SKILL.md at the zip root — (built with
 `npm run package -w skill`).
 
 ## Title
